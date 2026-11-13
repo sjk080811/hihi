@@ -1,0 +1,462 @@
+/* ============================================================
+   우리 학교 포토월 & 실시간 방명록 스타일 (Christmas & Winter Festival)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+:root {
+  --primary-red: #e63946;
+  --forest-green: #2a9d8f;
+  --gold-warm: #f4a261;
+  --sky-bright: #e8f4f8;
+  --snow-white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: radial-gradient(ellipse at 50% 15%, #172554 0%, #0f172a 45%, #020617 100%);
+  color: #f8fafc;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  position: relative;
+  user-select: none;
+}
+
+/* 밤하늘 별빛 반짝임 레이어 */
+body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(1.5px 1.5px at 30px 40px, rgba(255, 255, 255, 0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 80px 140px, rgba(255, 255, 255, 0.5), rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 160px 70px, rgba(255, 240, 200, 0.9), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 240px 220px, rgba(255, 255, 255, 0.6), rgba(0,0,0,0)),
+    radial-gradient(1.8px 1.8px at 350px 90px, rgba(255, 220, 180, 0.85), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 480px 190px, rgba(255, 255, 255, 0.5), rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 620px 50px, rgba(255, 255, 255, 0.8), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 750px 170px, rgba(255, 230, 210, 0.6), rgba(0,0,0,0)),
+    radial-gradient(1.5px 1.5px at 890px 80px, rgba(255, 255, 255, 0.75), rgba(0,0,0,0)),
+    radial-gradient(1.2px 1.2px at 980px 240px, rgba(255, 245, 220, 0.7), rgba(0,0,0,0));
+  background-repeat: repeat;
+  background-size: 550px 320px;
+  pointer-events: none;
+  opacity: 0.7;
+  z-index: 1;
+}
+
+/* 모든 폼 입력 필드 텍스트 또렷하게 노출 (흰 배경에 진한 글씨) */
+input, textarea, select {
+  color: #0f172a !important;
+  background-color: #ffffff !important;
+  font-weight: 700 !important;
+}
+input::placeholder, textarea::placeholder {
+  color: #94a3b8 !important;
+  font-weight: 500 !important;
+}
+
+/* 카드 내 멘트 텍스트 스타일 */
+.card-message-text {
+  font-family: 'Gaegu', cursive, sans-serif;
+  line-height: 1.45;
+  word-break: break-word;
+  text-align: center;
+  font-weight: 700;
+  color: #0f172a;
+}
+.card-message-text.large {
+  font-size: 1.45rem;
+  padding: 14px 6px;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card-message-text.small {
+  font-size: 1.15rem;
+  padding: 6px 2px;
+}
+
+/* 감성 손글씨 / 발랄한 폰트 */
+.font-hand {
+  font-family: 'Gaegu', cursive, sans-serif;
+}
+.font-jua {
+  font-family: 'Jua', sans-serif;
+}
+
+/* 캔버스 레이어 */
+#snowCanvas, #particleCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#snowCanvas {
+  z-index: 2;
+}
+#particleCanvas {
+  z-index: 50;
+}
+
+/* 크리스마스 전구 스트링 라이트 장식 */
+.garland-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  background: repeating-linear-gradient(90deg, 
+    transparent 0px, transparent 36px, 
+    #ff4d6d 36px, #ff4d6d 40px,
+    transparent 40px, transparent 76px, 
+    #ffd166 76px, #ffd166 80px,
+    transparent 80px, transparent 116px, 
+    #06d6a0 116px, #06d6a0 120px,
+    transparent 120px, transparent 156px, 
+    #38bdf8 156px, #38bdf8 160px
+  );
+  box-shadow: 0 4px 18px rgba(255, 240, 180, 0.4);
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* 메인 초대형 "사진 올리기" 버튼 (핵심 요청) */
+.btn-upload-giant {
+  position: relative;
+  background: linear-gradient(135deg, #ff4d6d 0%, #e63946 50%, #d90429 100%);
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 900;
+  padding: 12px 28px;
+  border-radius: 9999px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 10px 25px -3px rgba(230, 57, 70, 0.6), 
+              0 0 20px rgba(255, 77, 109, 0.5), 
+              inset 0 2px 4px rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: giantPulse 2.4s infinite ease-in-out;
+  letter-spacing: -0.02em;
+}
+
+.btn-upload-giant:hover {
+  transform: scale(1.06) translateY(-2px);
+  box-shadow: 0 16px 35px -2px rgba(230, 57, 70, 0.75), 
+              0 0 30px rgba(255, 77, 109, 0.8),
+              inset 0 2px 6px rgba(255, 255, 255, 0.8);
+}
+
+.btn-upload-giant:active {
+  transform: scale(0.96) translateY(1px);
+}
+
+@keyframes giantPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 10px 25px -3px rgba(230, 57, 70, 0.55), 0 0 18px rgba(255, 77, 109, 0.45);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 14px 32px 0 rgba(230, 57, 70, 0.8), 0 0 28px rgba(255, 182, 193, 0.8);
+  }
+}
+
+/* 작은 보조 버튼들 - 야간 모드 스타일 */
+.btn-util-small {
+  background: rgba(30, 41, 59, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(71, 85, 105, 0.65);
+  color: #e2e8f0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.btn-util-small:hover {
+  background: rgba(51, 65, 85, 0.95);
+  color: #ffffff;
+  border-color: #94a3b8;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* 통계 뱃지 - 야간 모드 스타일 */
+.stat-pill {
+  background: rgba(30, 41, 59, 0.85);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(71, 85, 105, 0.65);
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.stat-pill b {
+  font-size: 1.05rem;
+  font-family: 'Jua', sans-serif;
+  color: #fb7185;
+}
+
+/* ============================================================
+   포토월 카드 (대형 화면 부유 카드) - 밤하늘 둥둥 떠다니는 카드
+   ============================================================ */
+.floating-card {
+  position: absolute;
+  width: 270px;
+  backdrop-filter: blur(14px);
+  border-radius: 24px;
+  padding: 16px;
+  cursor: grab;
+  z-index: 20;
+  transition: box-shadow 0.25s ease, transform 0.1s linear;
+  touch-action: none;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 
+              0 0 20px rgba(255, 255, 255, 0.12);
+}
+
+.floating-card:hover {
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6), 
+              0 0 30px rgba(255, 255, 255, 0.28);
+  z-index: 40 !important;
+}
+
+.floating-card.dragging {
+  cursor: grabbing;
+  box-shadow: 0 28px 58px rgba(0, 0, 0, 0.7), 
+              0 0 35px rgba(255, 255, 255, 0.35);
+  z-index: 50 !important;
+}
+
+/* 카드 상단 고정 핀 */
+.card-pin {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* 카드 바탕 색상 선택별 스타일 */
+.card-theme-white {
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  color: #0f172a;
+}
+.card-theme-yellow {
+  background: rgba(254, 252, 232, 0.96);
+  border: 2px solid #fef08a;
+  color: #713f12;
+}
+.card-theme-pink {
+  background: rgba(255, 241, 242, 0.96);
+  border: 2px solid #fecdd3;
+  color: #881337;
+}
+.card-theme-sky {
+  background: rgba(240, 249, 255, 0.96);
+  border: 2px solid #bae6fd;
+  color: #0369a1;
+}
+.card-theme-green {
+  background: rgba(240, 253, 244, 0.96);
+  border: 2px solid #bbf7d0;
+  color: #14532d;
+}
+  justify-content: center;
+  font-size: 10px;
+}
+
+/* 도형 마스크 선택창 및 카드 내 미디어 렌더링 */
+.shape-media-wrapper {
+  width: 100%;
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0 12px 0;
+  position: relative;
+  background: rgba(241, 245, 249, 0.7);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+/* 도형: 동그라미 (Circle) */
+.shape-circle {
+  border-radius: 50% !important;
+  aspect-ratio: 1 / 1;
+  width: 165px !important;
+  height: 165px !important;
+  object-fit: cover;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  border: 4px solid #ffffff;
+}
+
+/* 도형: 네모 (Square) - 둥근 네모 */
+.shape-square {
+  border-radius: 18px !important;
+  aspect-ratio: 1 / 1;
+  width: 165px !important;
+  height: 165px !important;
+  object-fit: cover;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  border: 4px solid #ffffff;
+}
+
+/* 도형: 세모 (Triangle) - 삼각 클리핑 */
+.shape-triangle {
+  aspect-ratio: 1 / 1;
+  width: 175px !important;
+  height: 175px !important;
+  object-fit: cover;
+  clip-path: polygon(50% 3%, 4% 97%, 96% 97%);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
+}
+
+/* 도형 선택 버튼 활성화 스타일 */
+.shape-selector-btn {
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #475569;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  flex: 1;
+}
+.shape-selector-btn:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+.shape-selector-btn.active {
+  border-color: #e63946;
+  background: #fff1f2;
+  color: #e63946;
+  box-shadow: 0 4px 12px rgba(230, 57, 70, 0.15);
+  transform: translateY(-2px);
+}
+
+/* 3초 동영상 루프 플레이어 */
+video.card-video {
+  pointer-events: none;
+}
+
+/* 카드 내 학번 / 이름 뱃지 */
+.student-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+/* 수명 진행바 */
+.card-life-bar {
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.card-life-progress {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+  width: 100%;
+  transition: width 1s linear;
+}
+
+/* 구름 느낌 펑! 애니메이션 (사라질 때) */
+@keyframes cloudPuff {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0px);
+  }
+  40% {
+    transform: scale(1.15) rotate(2deg);
+    opacity: 0.9;
+    filter: blur(1px);
+  }
+  100% {
+    transform: scale(0.1) rotate(-8deg);
+    opacity: 0;
+    filter: blur(12px);
+  }
+}
+
+.cloud-puff-out {
+  animation: cloudPuff 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards !important;
+  pointer-events: none !important;
+}
+
+/* 모달 애니메이션 */
+.modal-backdrop {
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.25s ease;
+}
+
+.modal-content {
+  animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes modalPop {
+  0% {
+    transform: scale(0.92) translateY(12px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* 스크롤바 미려하게 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(203, 213, 225, 0.7);
+  border-radius: 4px;
+}
+

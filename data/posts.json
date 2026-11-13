@@ -1,0 +1,123 @@
+[
+  {
+    "id": "sample-1",
+    "studentId": "20315",
+    "name": "김민서",
+    "message": "우리 반 부스 와플 완판 가자!! 🧇❤️ 축제 최고!",
+    "shape": "circle",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "christmas-red",
+    "createdAt": "2026-11-13 13:34:56"
+  },
+  {
+    "id": "sample-2",
+    "studentId": "10104",
+    "name": "이준호",
+    "message": "밴드부 3시 버스킹 공연 많이 보러 와주세요 🎸❄️",
+    "shape": "square",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "mint-sky",
+    "createdAt": "2026-11-13 13:34:56"
+  },
+  {
+    "id": "sample-3",
+    "studentId": "30521",
+    "name": "박채원",
+    "message": "고등학교 마지막 축제 ㅠㅠ 친구들아 사랑해 평생 가자 🎄✨",
+    "shape": "triangle",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "holly-green",
+    "createdAt": "2026-11-13 13:34:56"
+  },
+  {
+    "id": "65559a8a-f7c3-4b86-b44f-9c833077136b",
+    "studentId": "20202",
+    "name": "박지민",
+    "message": "축제 너무 즐거워요! 🎄",
+    "shape": "triangle",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "warm-gold",
+    "createdAt": "2026-11-13 13:36:44"
+  },
+  {
+    "id": "8344d049-04ec-4ead-a571-5d3d3a1efc7d",
+    "studentId": "20502",
+    "name": "강희서",
+    "message": "ㅇㄴㅇ",
+    "shape": "circle",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "holly-green",
+    "createdAt": "2026-11-13 13:40:44"
+  },
+  {
+    "id": "4a3e5016-2af3-4ed5-a208-4bf1bcdd506f",
+    "studentId": "20502",
+    "name": "강희서",
+    "message": "ㄴㅇㄹ호ㅡㅇㄹㅇㄹㄹㄹㄹㄹㄹㄹㄹㄹㄹㄹㄹㄹㄹㄹ",
+    "shape": "circle",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "pink",
+    "createdAt": "2026-11-13 14:02:41"
+  },
+  {
+    "id": "e914a61e-2bac-4bac-967a-7aff3d5bd84b",
+    "studentId": "20502",
+    "name": "강희서",
+    "message": "야",
+    "shape": "circle",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "yellow",
+    "createdAt": "2026-11-13 14:02:53"
+  },
+  {
+    "id": "ac2463b7-e97a-41cd-bf97-af535e14d013",
+    "studentId": "20502",
+    "name": "강희서",
+    "message": "ㅗ",
+    "shape": "circle",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "white",
+    "createdAt": "2026-11-13 14:02:59"
+  },
+  {
+    "id": "b220a7ac-7e4e-4516-bdde-da8c93349ef2",
+    "studentId": "20502",
+    "name": "강희서",
+    "message": "ㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇㅇ",
+    "shape": "circle",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "white",
+    "createdAt": "2026-11-13 14:03:19"
+  },
+  {
+    "id": "8613b087-9d93-47d7-b44a-73fd53f224ec",
+    "studentId": "20502",
+    "name": "강희서",
+    "message": "ㅇㄹ호ㅓㅏㅣ;';;ㅣㅏㅓㅗㅎㄹㅇㅇㄹ호ㅓㅏㅓㅗㅎㄹㅇ",
+    "shape": "circle",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "sky",
+    "createdAt": "2026-11-13 14:04:22"
+  },
+  {
+    "id": "64656e4f-6ff2-4b9e-a619-c65a0873c30b",
+    "studentId": "23342333",
+    "name": "ㅇㄹㅇㄹㅇㄹㅇㄹㅇㄹㄹㅇㅇㄹㅇㄹㄹㅇ",
+    "message": "ㅇㄹㅇㄹㅇㄹㅇㄹㅇ로러ㅏㅎㅇㄴㅁㅇㄹ호ㅓㅏㅣ.ㅇㄴㅇㄹ호ㅓㅎㅇㅀ",
+    "shape": "circle",
+    "mediaType": "none",
+    "mediaUrl": null,
+    "colorTheme": "sky",
+    "createdAt": "2026-11-13 14:07:34"
+  }
+]
