@@ -465,8 +465,6 @@
       y: startY,
       vx: vx,
       vy: vy,
-      rotation: (Math.random() - 0.5) * 3,
-      rotSpeed: (Math.random() - 0.5) * 0.005, // 회전도 아주 부드럽고 천천히 흔들림
       width: cardW,
       height: cardH,
       startTime: Date.now(),
@@ -572,7 +570,6 @@
         c.x += c.vx;
         // 밤하늘 공기에 부드럽게 둥실 떠다니는 상하 물결 효과
         c.y += c.vy + Math.sin(now * 0.0012 + (c.swayOffset || 0)) * 0.06;
-        c.rotation += c.rotSpeed;
 
         // 벽 충돌 반사
         if (c.x <= 15) {
@@ -593,7 +590,7 @@
       }
 
       // 화면 렌더링 반영
-      c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) rotate(${c.rotation.toFixed(1)}deg)`;
+      c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0)`;
     }
 
     requestAnimationFrame(runPhysicsLoop);
