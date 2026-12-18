@@ -143,9 +143,15 @@
             <label class="text-xs font-black text-red-700 flex items-center gap-1">
               <span>✍️</span> 작성자 정보 <span class="text-red-500 font-normal">(익명 불가)</span>
             </label>
-            <span class="text-[11px] text-red-500 font-semibold">* 학번과 이름을 꼭 밝혀주세요!</span>
+            <span class="text-[11px] text-red-500 font-semibold">* 학년, 반, 번호, 이름을 꼭 밝혀주세요!</span>
           </div>
-          <div class="grid grid-cols-3 gap-2.5">
+          <div class="grid grid-cols-4 gap-2">
+            <div>
+              <select id="inputGrade" required
+                      class="w-full px-2 py-2.5 text-sm rounded-xl border border-red-200 bg-white text-slate-900 font-bold focus:ring-2 focus:ring-red-400 focus:outline-none shadow-inner">
+                <option value="" disabled selected>학년</option>
+              </select>
+            </div>
             <div>
               <select id="inputClassNum" required
                       class="w-full px-2 py-2.5 text-sm rounded-xl border border-red-200 bg-white text-slate-900 font-bold focus:ring-2 focus:ring-red-400 focus:outline-none shadow-inner">
@@ -159,8 +165,8 @@
               </select>
             </div>
             <div>
-              <input type="text" id="inputName" required placeholder="이름 (예: 김구암)"
-                     class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-red-200 bg-white text-slate-900 font-bold focus:ring-2 focus:ring-red-400 focus:outline-none placeholder-slate-400 shadow-inner">
+              <input type="text" id="inputName" required placeholder="이름"
+                     class="w-full px-2 py-2.5 text-sm rounded-xl border border-red-200 bg-white text-slate-900 font-bold focus:ring-2 focus:ring-red-400 focus:outline-none placeholder-slate-400 shadow-inner">
             </div>
           </div>
         </div>

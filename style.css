@@ -277,23 +277,23 @@ input::placeholder, textarea::placeholder {
   color: #0f172a;
 }
 .card-theme-yellow {
-  background: rgba(254, 252, 232, 0.96);
-  border: 2px solid #fef08a;
+  background: rgba(253, 224, 71, 0.95);
+  border: 2px solid #eab308;
   color: #713f12;
 }
 .card-theme-pink {
-  background: rgba(255, 241, 242, 0.96);
-  border: 2px solid #fecdd3;
+  background: rgba(251, 113, 133, 0.9);
+  border: 2px solid #e11d48;
   color: #881337;
 }
 .card-theme-sky {
-  background: rgba(240, 249, 255, 0.96);
-  border: 2px solid #bae6fd;
-  color: #0369a1;
+  background: rgba(56, 189, 248, 0.85);
+  border: 2px solid #0284c7;
+  color: #0c4a6e;
 }
 .card-theme-green {
-  background: rgba(240, 253, 244, 0.96);
-  border: 2px solid #bbf7d0;
+  background: rgba(74, 222, 128, 0.9);
+  border: 2px solid #16a34a;
   color: #14532d;
 }
   justify-content: center;

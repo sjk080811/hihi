@@ -9,6 +9,7 @@
   const MAX_MEDIA_DATA_URL_LENGTH = 900000; // Firestore 문서 1MB 제한 대비 안전 마진
 
   // DOM 캐싱
+  const inputGrade = document.getElementById('inputGrade');
   const inputClassNum = document.getElementById('inputClassNum');
   const inputStudentNum = document.getElementById('inputStudentNum');
   const inputName = document.getElementById('inputName');
@@ -49,8 +50,14 @@
     recordedChunks: []
   };
 
-  // 반(1~10) / 번호(1~30) 드롭다운 옵션 채우기
+  // 학년(1~3) / 반(1~10) / 번호(1~30) 드롭다운 옵션 채우기
   function populateClassAndNumberOptions() {
+    for (let i = 1; i <= 3; i++) {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = `${i}학년`;
+      inputGrade.appendChild(opt);
+    }
     for (let i = 1; i <= 10; i++) {
       const opt = document.createElement('option');
       opt.value = String(i);
@@ -116,6 +123,33 @@
     webcamVideo.srcObject = null;
   }
 
+  // 영상 녹화 시 미리보기(거울 반전)와 동일한 결과물이 나오도록, 매 프레임 반전해서 그린 캔버스의 스트림을 반환
+  function createMirroredCanvasStream(videoEl) {
+    const w = videoEl.videoWidth || 640;
+    const h = videoEl.videoHeight || 480;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+
+    let running = true;
+    function draw() {
+      if (!running) return;
+      ctx.save();
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(videoEl, 0, 0, w, h);
+      ctx.restore();
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    return {
+      stream: canvas.captureStream(30),
+      stop() { running = false; }
+    };
+  }
+
   startCameraBtn.addEventListener('click', startCamera);
 
   // 사진 찍기
@@ -127,7 +161,12 @@
     cameraCaptureCanvas.width = webcamVideo.videoWidth || 640;
     cameraCaptureCanvas.height = webcamVideo.videoHeight || 480;
     const ctx = cameraCaptureCanvas.getContext('2d');
+    // 미리보기가 거울처럼 좌우반전되어 보이므로, 찍힌 결과물도 미리보기와 똑같이 반전해서 저장
+    ctx.save();
+    ctx.translate(cameraCaptureCanvas.width, 0);
+    ctx.scale(-1, 1);
     ctx.drawImage(webcamVideo, 0, 0, cameraCaptureCanvas.width, cameraCaptureCanvas.height);
+    ctx.restore();
     const dataUrl = cameraCaptureCanvas.toDataURL('image/jpeg', 0.85);
     setCapturedMedia('image', dataUrl);
   });
@@ -150,10 +189,14 @@
       mimeType = 'video/mp4';
     }
 
+    const mirrored = createMirroredCanvasStream(webcamVideo);
+    // Firestore 1MB 제한에 안전하게 들어가도록 비트레이트를 낮게 고정 (3초 기준 평균 300KB대)
+    const recorderOptions = { mimeType, videoBitsPerSecond: 700000 };
+
     try {
-      state.mediaRecorder = new MediaRecorder(state.cameraStream, { mimeType });
+      state.mediaRecorder = new MediaRecorder(mirrored.stream, recorderOptions);
     } catch (e) {
-      state.mediaRecorder = new MediaRecorder(state.cameraStream);
+      state.mediaRecorder = new MediaRecorder(mirrored.stream);
     }
 
     state.mediaRecorder.ondataavailable = (e) => {
@@ -161,6 +204,7 @@
     };
 
     state.mediaRecorder.onstop = () => {
+      mirrored.stop();
       const blob = new Blob(state.recordedChunks, { type: mimeType });
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -239,6 +283,7 @@
 
   // 폼 전체 초기화 (제출 성공 후 다음 사람이 바로 이어서 쓸 수 있도록)
   function resetUploadForm() {
+    inputGrade.value = '';
     inputClassNum.value = '';
     inputStudentNum.value = '';
     inputName.value = '';
@@ -264,6 +309,7 @@
   uploadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
+    const grade = inputGrade.value;
     const classNum = inputClassNum.value;
     const studentNum = inputStudentNum.value;
     const name = inputName.value.trim();
@@ -271,15 +317,15 @@
     const colorThemeRadio = document.querySelector('input[name="colorTheme"]:checked');
     const colorTheme = colorThemeRadio ? colorThemeRadio.value : 'white';
 
-    if (!classNum || !studentNum || !name) {
-      alert('익명 작성이 불가합니다. 반, 번호, 이름을 반드시 선택/작성해주세요!');
+    if (!grade || !classNum || !studentNum || !name) {
+      alert('익명 작성이 불가합니다. 학년, 반, 번호, 이름을 반드시 선택/작성해주세요!');
       return;
     }
     if (!message) {
       alert('축제 한마디를 입력해주세요!');
       return;
     }
-    const studentId = `${classNum}반 ${studentNum}번`;
+    const studentId = `${grade}학년 ${classNum}반 ${studentNum}번`;
 
     let mediaType = state.capturedMedia ? state.capturedMedia.type : 'none';
     let mediaData = state.capturedMedia ? state.capturedMedia.data : null;
