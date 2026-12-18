@@ -101,10 +101,8 @@
   const archiveModal = document.getElementById('archiveModal');
   const archiveList = document.getElementById('archiveList');
   const qrBtn = document.getElementById('qrBtn');
-  const closeQrModalBtn = document.getElementById('closeQrModalBtn');
-  const qrModal = document.getElementById('qrModal');
+  const qrFixedCard = document.getElementById('qrFixedCard');
   const qrCodeContainer = document.getElementById('qrCodeContainer');
-  const qrUrlText = document.getElementById('qrUrlText');
   const settingsBtn = document.getElementById('settingsBtn');
   const closeSettingsModalBtn = document.getElementById('closeSettingsModalBtn');
   const settingsModal = document.getElementById('settingsModal');
@@ -1073,21 +1071,23 @@
 
   closeArchiveModalBtn.addEventListener('click', () => archiveModal.classList.add('hidden'));
 
-  // QR코드 모달 (스마트폰 전용 업로드 페이지로 연결)
-  qrBtn.addEventListener('click', () => {
+  // 우측 하단에 QR코드 고정 렌더링 (스마트폰 전용 업로드 페이지로 연결)
+  function renderQrCode() {
     const uploadUrl = new URL('upload.html', window.location.href).href;
     qrCodeContainer.innerHTML = '';
     new QRCode(qrCodeContainer, {
       text: uploadUrl,
-      width: 180,
-      height: 180,
+      width: 100,
+      height: 100,
       colorDark: '#1e293b',
       colorLight: '#ffffff'
     });
-    qrUrlText.textContent = uploadUrl;
-    qrModal.classList.remove('hidden');
+  }
+
+  // QR 버튼으로 고정 카드 보이기/숨기기 토글
+  qrBtn.addEventListener('click', () => {
+    qrFixedCard.classList.toggle('hidden');
   });
-  closeQrModalBtn.addEventListener('click', () => qrModal.classList.add('hidden'));
 
   // 보관함에서 글 삭제 (화면에 떠있는 카드도 함께 제거)
   archiveList.addEventListener('click', async (e) => {
@@ -1174,6 +1174,7 @@
     renderPuffParticles();
     runPhysicsLoop();
     populateClassAndNumberOptions();
+    renderQrCode();
 
     ensureStatsSeed().then(registerVisit);
     subscribeToPosts();
