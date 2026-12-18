@@ -296,9 +296,6 @@ input::placeholder, textarea::placeholder {
   border: 2px solid #16a34a;
   color: #14532d;
 }
-  justify-content: center;
-  font-size: 10px;
-}
 
 /* 도형 마스크 선택창 및 카드 내 미디어 렌더링 */
 .shape-media-wrapper {
