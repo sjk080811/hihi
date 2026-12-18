@@ -110,6 +110,11 @@ input::placeholder, textarea::placeholder {
   z-index: 50;
 }
 
+/* 웹캠 미리보기 좌우 반전 방지 (거울처럼 자연스럽게 보이도록 미러링) */
+#webcamVideo {
+  transform: scaleX(-1);
+}
+
 /* 크리스마스 전구 스트링 라이트 장식 */
 .garland-container {
   position: absolute;

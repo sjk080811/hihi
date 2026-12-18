@@ -62,7 +62,8 @@
   const uploadForm = document.getElementById('uploadForm');
   
   // 입력 필드들
-  const inputStudentId = document.getElementById('inputStudentId');
+  const inputClassNum = document.getElementById('inputClassNum');
+  const inputStudentNum = document.getElementById('inputStudentNum');
   const inputName = document.getElementById('inputName');
   const inputMessage = document.getElementById('inputMessage');
   const charCount = document.getElementById('charCount');
@@ -99,6 +100,11 @@
   const closeArchiveModalBtn = document.getElementById('closeArchiveModalBtn');
   const archiveModal = document.getElementById('archiveModal');
   const archiveList = document.getElementById('archiveList');
+  const qrBtn = document.getElementById('qrBtn');
+  const closeQrModalBtn = document.getElementById('closeQrModalBtn');
+  const qrModal = document.getElementById('qrModal');
+  const qrCodeContainer = document.getElementById('qrCodeContainer');
+  const qrUrlText = document.getElementById('qrUrlText');
   const settingsBtn = document.getElementById('settingsBtn');
   const closeSettingsModalBtn = document.getElementById('closeSettingsModalBtn');
   const settingsModal = document.getElementById('settingsModal');
@@ -789,7 +795,53 @@
   // ============================================================
   // 10. 업로드 모달 열기/닫기
   // ============================================================
+  // 반(1~10) / 번호(1~30) 드롭다운 옵션 채우기
+  function populateClassAndNumberOptions() {
+    for (let i = 1; i <= 10; i++) {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = `${i}반`;
+      inputClassNum.appendChild(opt);
+    }
+    for (let i = 1; i <= 30; i++) {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = `${i}번`;
+      inputStudentNum.appendChild(opt);
+    }
+  }
+
+  // 모달을 열 때마다 이전에 입력했던 내용을 전부 초기 상태로 되돌림
+  function resetUploadForm() {
+    inputClassNum.value = '';
+    inputStudentNum.value = '';
+    inputName.value = '';
+    inputMessage.value = '';
+    charCount.textContent = '0';
+
+    state.capturedMedia = null;
+    previewImage.src = '';
+    previewVideo.src = '';
+    mediaPreviewArea.classList.add('hidden');
+
+    state.selectedShape = 'circle';
+    shapeSelectorBtns.forEach(b => b.classList.remove('active'));
+    const circleBtn = Array.from(shapeSelectorBtns).find(b => b.dataset.shape === 'circle');
+    if (circleBtn) circleBtn.classList.add('active');
+    applyShapeToPreview('circle');
+
+    const defaultColorRadio = document.querySelector('input[name="colorTheme"][value="white"]');
+    if (defaultColorRadio) defaultColorRadio.checked = true;
+
+    state.activeMediaTab = 'camera';
+    tabCameraBtn.className = 'flex-1 py-2 rounded-lg bg-white shadow-sm text-slate-800 transition-all flex items-center justify-center gap-1.5 font-bold text-xs';
+    tabNoneBtn.className = 'flex-1 py-2 rounded-lg text-slate-600 hover:text-slate-800 transition-all flex items-center justify-center gap-1.5 font-bold text-xs';
+    cameraViewContainer.classList.remove('hidden');
+    noneViewContainer.classList.add('hidden');
+  }
+
   openUploadModalBtn.addEventListener('click', () => {
+    resetUploadForm();
     uploadModal.classList.remove('hidden');
     if (state.activeMediaTab === 'camera') {
       startCamera();
@@ -808,44 +860,67 @@
   uploadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const studentId = inputStudentId.value.trim();
+    const classNum = inputClassNum.value;
+    const studentNum = inputStudentNum.value;
     const name = inputName.value.trim();
     const message = inputMessage.value.trim();
     const colorThemeRadio = document.querySelector('input[name="colorTheme"]:checked');
     const colorTheme = colorThemeRadio ? colorThemeRadio.value : 'white';
 
-    if (!studentId || !name) {
-      alert('익명 작성이 불가합니다. 학번과 이름을 반드시 작성해주세요!');
+    if (!classNum || !studentNum || !name) {
+      alert('익명 작성이 불가합니다. 반, 번호, 이름을 반드시 선택/작성해주세요!');
       return;
     }
+    const studentId = `${classNum}반 ${studentNum}번`;
     if (!message) {
       alert('축제 한마디를 입력해주세요!');
       return;
     }
 
-    const payload = {
-      studentId: studentId,
-      name: name,
-      message: message,
-      shape: state.selectedShape,
-      colorTheme: colorTheme,
-      mediaType: state.capturedMedia ? state.capturedMedia.type : 'none',
-      mediaData: state.capturedMedia ? state.capturedMedia.data : null
-    };
+    let mediaType = state.capturedMedia ? state.capturedMedia.type : 'none';
+    let mediaData = state.capturedMedia ? state.capturedMedia.data : null;
+
+    // Firestore 문서 1개 최대 1MB 제한 - 넘으면 미디어 없이 글만 저장
+    if (mediaData && mediaData.length > MAX_MEDIA_DATA_URL_LENGTH) {
+      alert(mediaType === 'video'
+        ? '영상 용량이 너무 커서 저장할 수 없어요. 글만 먼저 올라갑니다!'
+        : '사진 용량이 너무 커서 저장할 수 없어요. 글만 먼저 올라갑니다!');
+      mediaType = 'none';
+      mediaData = null;
+    }
 
     const submitBtn = document.getElementById('submitPostBtn');
     submitBtn.disabled = true;
     submitBtn.innerHTML = `<span>⏳</span><span>하늘로 올리는 중...</span>`;
 
     try {
-      const res = await fetch('/api/posts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+      const docRef = await db.collection('posts').add({
+        studentId,
+        name,
+        message,
+        shape: state.selectedShape,
+        colorTheme,
+        mediaType,
+        mediaUrl: mediaData,
+        clientTime: Date.now(),
+        createdAtText: new Date().toLocaleString('ko-KR')
       });
 
-      if (!res.ok) throw new Error('서버 저장 실패');
-      const newPost = await res.json();
+      await db.collection('meta').doc('stats').update({
+        postsCount: firebase.firestore.FieldValue.increment(1)
+      });
+
+      const newPost = {
+        id: docRef.id,
+        studentId,
+        name,
+        message,
+        shape: state.selectedShape,
+        colorTheme,
+        mediaType,
+        mediaUrl: mediaData,
+        createdAt: new Date().toLocaleString('ko-KR')
+      };
 
       // 성공 시 폼 초기화 및 닫기
       inputMessage.value = '';
@@ -859,7 +934,7 @@
       fetchStats();
     } catch (err) {
       console.error('업로드 실패:', err);
-      // 서버 통신 오류 시에도 로컬 즉시 띄우기 (오프라인 지원)
+      // Firestore 통신 오류 시에도 로컬 즉시 띄우기 (오프라인 지원)
       const offlinePost = {
         id: 'local-' + Date.now(),
         studentId,
@@ -867,8 +942,8 @@
         message,
         shape: state.selectedShape,
         colorTheme,
-        mediaType: payload.mediaType,
-        mediaUrl: payload.mediaData,
+        mediaType,
+        mediaUrl: mediaData,
         createdAt: new Date().toLocaleString()
       };
       state.knownPostIds.add(offlinePost.id);
@@ -881,13 +956,43 @@
   });
 
   // ============================================================
-  // 12. 통계 및 서버 데이터 동기화
+  // 12. 통계 및 Firestore 실시간 동기화
   // ============================================================
+  const MAX_MEDIA_DATA_URL_LENGTH = 900000; // Firestore 문서 1MB 제한 대비 안전 마진
+
+  function docToPost(doc) {
+    const d = doc.data();
+    return {
+      id: doc.id,
+      studentId: d.studentId,
+      name: d.name,
+      message: d.message,
+      shape: d.shape,
+      mediaType: d.mediaType,
+      mediaUrl: d.mediaUrl,
+      colorTheme: d.colorTheme,
+      createdAt: d.createdAtText
+    };
+  }
+
+  // 통계 문서가 없으면 최초 1회 시드값(방문객 427, 방명록 183)으로 생성
+  async function ensureStatsSeed() {
+    try {
+      const ref = db.collection('meta').doc('stats');
+      const snap = await ref.get();
+      if (!snap.exists) {
+        await ref.set({ visitors: 427, postsCount: 183 });
+      }
+    } catch (e) {
+      console.error('통계 초기화 실패:', e);
+    }
+  }
+
   async function fetchStats() {
     try {
-      const res = await fetch('/api/stats');
-      if (res.ok) {
-        const data = await res.json();
+      const snap = await db.collection('meta').doc('stats').get();
+      if (snap.exists) {
+        const data = snap.data();
         state.visitors = data.visitors;
         state.postsCount = data.postsCount;
         updateStatsDisplay();
@@ -905,37 +1010,28 @@
   async function registerVisit() {
     if (!sessionStorage.getItem('visited')) {
       try {
-        await fetch('/api/stats/visit', { method: 'POST' });
+        await db.collection('meta').doc('stats').update({
+          visitors: firebase.firestore.FieldValue.increment(1)
+        });
         sessionStorage.setItem('visited', '1');
       } catch (e) {}
     }
     fetchStats();
   }
 
-  // 서버로부터 새 글 폴링 (대형 화면 실시간 자동 갱신)
-  async function syncPostsFromServer() {
-    try {
-      const res = await fetch('/api/posts');
-      if (res.ok) {
-        const posts = await res.json();
-        // 처음 로드 시 최근 카드들 스폰
-        if (state.knownPostIds.size === 0) {
-          const initialSlice = posts.slice(-state.maxCards);
-          for (let p of initialSlice) {
+  // Firestore 실시간 구독 (대형 화면 자동 갱신 - 폴링 없이 즉시 반영)
+  function subscribeToPosts() {
+    db.collection('posts').orderBy('clientTime', 'asc').onSnapshot((snapshot) => {
+      snapshot.docChanges().forEach((change) => {
+        if (change.type === 'added') {
+          const p = docToPost(change.doc);
+          if (!state.knownPostIds.has(p.id)) {
             state.knownPostIds.add(p.id);
             spawnCard(p);
           }
-        } else {
-          // 새로 추가된 글이 있으면 스폰
-          for (let p of posts) {
-            if (!state.knownPostIds.has(p.id)) {
-              state.knownPostIds.add(p.id);
-              spawnCard(p);
-            }
-          }
         }
-      }
-    } catch (e) {}
+      });
+    }, (err) => console.error('Firestore 구독 오류:', err));
   }
 
   // ============================================================
@@ -945,13 +1041,11 @@
     archiveModal.classList.remove('hidden');
     archiveList.innerHTML = `<div class="text-center py-8 text-slate-400">불러오는 중...</div>`;
     try {
-      const res = await fetch('/api/posts');
-      if (res.ok) {
-        const posts = await res.json();
-        if (posts.length === 0) {
-          archiveList.innerHTML = `<div class="text-center py-8 text-slate-400">아직 작성된 방명록이 없습니다.</div>`;
-          return;
-        }
+      const snapshot = await db.collection('posts').orderBy('clientTime', 'asc').get();
+      const posts = snapshot.docs.map(docToPost);
+      if (posts.length === 0) {
+        archiveList.innerHTML = `<div class="text-center py-8 text-slate-400">아직 작성된 방명록이 없습니다.</div>`;
+      } else {
         archiveList.innerHTML = posts.slice().reverse().map(p => {
           const shapeClass = p.shape === 'square' ? 'shape-square' : p.shape === 'triangle' ? 'shape-triangle' : 'shape-circle';
           let mediaEl = '';
@@ -970,6 +1064,7 @@
                 </div>
                 <p class="text-sm font-bold text-slate-800 break-words">"${escapeHtml(p.message)}"</p>
               </div>
+              <button type="button" class="archive-delete-btn flex-shrink-0 w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 text-red-500 font-bold text-sm flex items-center justify-center transition-colors" data-id="${p.id}" title="삭제">🗑</button>
             </div>
           `;
         }).join('');
@@ -980,6 +1075,48 @@
   });
 
   closeArchiveModalBtn.addEventListener('click', () => archiveModal.classList.add('hidden'));
+
+  // QR코드 모달 (스마트폰 전용 업로드 페이지로 연결)
+  qrBtn.addEventListener('click', () => {
+    const uploadUrl = new URL('upload.html', window.location.href).href;
+    qrCodeContainer.innerHTML = '';
+    new QRCode(qrCodeContainer, {
+      text: uploadUrl,
+      width: 180,
+      height: 180,
+      colorDark: '#1e293b',
+      colorLight: '#ffffff'
+    });
+    qrUrlText.textContent = uploadUrl;
+    qrModal.classList.remove('hidden');
+  });
+  closeQrModalBtn.addEventListener('click', () => qrModal.classList.add('hidden'));
+
+  // 보관함에서 글 삭제 (화면에 떠있는 카드도 함께 제거)
+  archiveList.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.archive-delete-btn');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (!confirm('이 방명록을 완전히 삭제할까요? 되돌릴 수 없어요!')) return;
+
+    btn.disabled = true;
+    try {
+      await db.collection('posts').doc(id).delete();
+
+      const cardObj = state.activeCards.find(c => c.id === id);
+      if (cardObj) removeCard(cardObj, true);
+
+      const itemEl = btn.closest('div.flex.items-center.gap-3');
+      if (itemEl) itemEl.remove();
+      if (!archiveList.querySelector('.archive-delete-btn')) {
+        archiveList.innerHTML = `<div class="text-center py-8 text-slate-400">아직 작성된 방명록이 없습니다.</div>`;
+      }
+    } catch (err) {
+      console.error('삭제 실패:', err);
+      alert('삭제에 실패했어요. 다시 시도해주세요.');
+      btn.disabled = false;
+    }
+  });
 
   // ============================================================
   // 14. 설정 모달 및 기타 유틸리티
@@ -1039,11 +1176,10 @@
     initParticleCanvas();
     renderPuffParticles();
     runPhysicsLoop();
-    registerVisit();
-    syncPostsFromServer();
+    populateClassAndNumberOptions();
 
-    // 2초마다 새 글 폴링
-    setInterval(syncPostsFromServer, 2000);
+    ensureStatsSeed().then(registerVisit);
+    subscribeToPosts();
   });
 
 })();
